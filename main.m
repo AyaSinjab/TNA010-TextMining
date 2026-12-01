@@ -25,7 +25,7 @@ saveas(gcf, 'baslinje_pr.png');
 % inget vid hög tolerans).
 
 
-%% 3. Klustring för olika k
+%% 3a. Klustring för olika k
 
 k_varden=[10 25 50 100];
 nk = numel(k_varden);
@@ -38,9 +38,19 @@ for i = 1:nk
     [P_klu(i,:), R_klu(i,:)] = precision_recall(S_klu, rel, tol);
 end
 
+%% 3b) Non-Negative Matrix Factorization
+
+P_nmf = zeros(nk, numel(tol));
+R_nmf = zeros(nk, numel(tol));
+
+for i = 1:nk
+    rng(1);
+    S_nmf = nmf(A, q, k_varden(i));
+    [P_nmf(i,:), R_nmf(i,:)] = precision_recall(S_nmf, rel, tol);
+end
 %% 4. Jämförelse: baslinje och klustring för alla k
 figure;
-plot(100*R_vek, 100*P_vek, 'k-o'); hold on;    % baslinjen i svart
+plot(100*R_vek, 100*P_vek, 'w-o'); hold on;    % baslinjen
 for i = 1:nk
     plot(100*R_klu(i,:), 100*P_klu(i,:), '-s');
 end
@@ -70,3 +80,18 @@ saveas(gcf, 'klustring_k_pr.png');
 % positiv cosinus via centroiderna. Vid så hög recall är precisionen dock
 % under 10 %, så nyttan ligger i mitten av kurvan.
 % Punkterna under ca 10 % recall bygger på få frågor och är osäkra.
+
+%% 4b. Jämförelse: baslinje och NMF för alla k
+figure;
+plot(100*R_vek, 100*P_vek, 'w-o'); hold on;    % baslinjen
+for i = 1:nk
+    plot(100*R_nmf(i,:), 100*P_nmf(i,:), '-s');
+end
+hold off;
+xlabel('Recall (%)'); ylabel('Precision (%)');
+legend('Vektorrumsmodellen (baslinje)', 'NMF, k = 10', ...
+    'NMF, k = 25', 'NMF, k = 50', 'NMF, k = 100', ...
+    'Location', 'northeast');
+title('Precision-recall: baslinje och NMF för olika k');
+grid on;
+saveas(gcf, 'nmf_k_pr.png');
