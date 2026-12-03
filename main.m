@@ -39,7 +39,8 @@ for i = 1:nk
 end
 
 %% 3b) Non-Negative Matrix Factorization
-
+k_varden=[10 25 50 100];
+nk = numel(k_varden);
 P_nmf = zeros(nk, numel(tol));
 R_nmf = zeros(nk, numel(tol));
 
